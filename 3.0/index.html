@@ -45,50 +45,79 @@
         h1 {
             font-size: 1.1rem;
             font-weight: 600;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.15em;
             margin-bottom: 8px;
         }
 
         header p {
             font-size: 0.75rem;
             color: #888;
+            letter-spacing: 0.05em;
         }
 
         .options {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
         }
 
         .option {
             background: var(--sub);
             border: 1px solid var(--border);
-            padding: 16px;
-            border-radius: 16px;
+            padding: 18px 16px;
+            border-radius: 20px;
             cursor: pointer;
             position: relative;
             display: flex;
             align-items: center;
-            transition: all 0.2s ease;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
             overflow: hidden;
         }
 
         .option:hover {
-            border-color: #bbb;
-            transform: translateY(-1px);
+            border-color: #aaa;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03);
         }
 
         .icon {
-            width: 20px;
-            height: 20px;
-            margin-right: 12px;
+            width: 22px;
+            height: 22px;
+            margin-right: 14px;
             z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 超能力アニメーション */
+        .option[data-id="teleport"]:hover .icon { animation: teleport-blink 0.8s infinite; }
+        .option[data-id="time"]:hover .icon { animation: time-pulse 3s infinite linear; }
+        .option[data-id="ghost"]:hover .icon { animation: ghost-fade 2s infinite ease-in-out; }
+        .option[data-id="immortal"]:hover .icon { animation: immortal-rotate 5s infinite linear; }
+
+        @keyframes teleport-blink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0; transform: scale(0.8); }
+        }
+        @keyframes time-pulse {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes ghost-fade {
+            0%, 100% { opacity: 1; filter: blur(0); }
+            50% { opacity: 0.4; filter: blur(1px); }
+        }
+        @keyframes immortal-rotate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
         }
 
         .label {
             font-size: 0.85rem;
             font-weight: 500;
             z-index: 2;
+            letter-spacing: 0.05em;
         }
 
         .bar {
@@ -99,9 +128,20 @@
             background: var(--main);
             opacity: 0;
             width: 0%;
-            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+            transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
             z-index: 1;
         }
+
+        .bar::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: translateX(-100%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer { 100% { transform: translateX(100%); } }
 
         .percent {
             margin-left: auto;
@@ -110,17 +150,23 @@
             display: none;
             z-index: 2;
             color: #666;
+            animation: fade-in 0.5s ease-out forwards;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateX(5px); }
+            to { opacity: 1; transform: translateX(0); }
         }
 
         footer {
-            margin-top: 24px;
+            margin-top: 32px;
             font-size: 0.7rem;
             text-align: center;
             color: #aaa;
         }
 
         .show-results .bar {
-            opacity: 0.1;
+            opacity: 0.08;
         }
 
         .show-results .percent {
@@ -133,7 +179,7 @@
         }
 
         #reset {
-            margin-top: 12px;
+            margin-top: 16px;
             font-size: 0.6rem;
             color: #ddd;
             background: none;
@@ -145,9 +191,83 @@
         svg {
             fill: var(--main);
         }
+
+        /* 背景の粒子 */
+        .particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .particle {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: var(--main);
+            opacity: 0.1;
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+        .particle:nth-child(1) { top: 20%; left: 10%; animation-duration: 25s; }
+        .particle:nth-child(2) { top: 60%; left: 80%; animation-duration: 30s; }
+        .particle:nth-child(3) { top: 80%; left: 30%; animation-duration: 22s; }
+        .particle:nth-child(4) { top: 10%; left: 70%; animation-duration: 28s; }
+        .particle:nth-child(5) { top: 40%; left: 40%; animation-duration: 35s; }
+
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-20px) translateX(10px); }
+            100% { transform: translateY(0) translateX(0); }
+        }
+
+        /* 隅飾り */
+        .corner {
+            position: fixed;
+            width: 30px; height: 30px;
+            border: 1px solid #ccc;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .top-left { top: 40px; left: 40px; border-right: none; border-bottom: none; }
+        .top-right { top: 40px; right: 40px; border-left: none; border-bottom: none; }
+        .bottom-left { bottom: 40px; left: 40px; border-right: none; border-top: none; }
+        .bottom-right { bottom: 40px; right: 40px; border-left: none; border-top: none; }
+
+        /* 機密注釈 */
+        .metadata {
+            position: fixed;
+            font-size: 0.55rem;
+            color: #ccc;
+            letter-spacing: 0.1em;
+            font-family: monospace;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .top-mid { top: 40px; left: 50%; transform: translateX(-50%); }
+        .bottom-left-note { bottom: 45px; left: 80px; }
+        .bottom-right-note { bottom: 45px; right: 80px; }
     </style>
 </head>
 <body>
+
+<!-- 背景の粒子 -->
+<div class="particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+</div>
+
+<!-- 隅飾り -->
+<div class="corner top-left"></div>
+<div class="corner top-right"></div>
+<div class="corner bottom-left"></div>
+<div class="corner bottom-right"></div>
+
+<!-- 機密注釈 -->
+<div class="metadata top-mid">CLASSIFIED / KAMI-I PROJECT</div>
+<div class="metadata bottom-left-note">TYPE: ABNORMAL ABILITY SELECTION</div>
+<div class="metadata bottom-right-note">REF: 0514-2026-X</div>
 
 <div class="app" id="app">
     <header>

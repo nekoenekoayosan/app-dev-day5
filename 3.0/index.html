@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ひとつだけ、選ぶなら</title>
+    <style>
+        :root {
+            --bg: #f9f9f7; /* わずかに温かみのある白 */
+            --main: #333333; /* 柔らかい黒 */
+            --sub: #ffffff;
+            --border: #e0e0e0;
+            --bar-bg: rgba(51, 51, 51, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg);
+            color: var(--main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            width: 90%;
+            max-width: 340px;
+            height: auto;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 0.75rem;
+            color: #888;
+            letter-spacing: 0.02em;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: var(--sub);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 16px; /* 丸みを持たせる */
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            border-color: #bbb;
+            transform: translateY(-1px);
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 2;
+        }
+
+        .bar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: var(--main);
+            opacity: 0;
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+            z-index: 1;
+        }
+
+        .percent {
+            margin-left: auto;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: none;
+            z-index: 2;
+            color: #666;
+        }
+
+        footer {
+            margin-top: 24px;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #aaa;
+        }
+
+        .show-results .bar {
+            opacity: 0.1;
+        }
+
+        .show-results .percent {
+            display: block;
+        }
+
+        .voted {
+            border-color: var(--main) !important;
+            border-width: 1.5px;
+        }
+
+        #reset {
+            margin-top: 12px;
+            font-size: 0.6rem;
+            color: #ddd;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        svg {
+            fill: var(--main);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app" id="app">
+    <header>
+        <h1>ひとつだけ、選ぶなら</h1>
+        <p>あなたが手に入れたい能力はどれですか？</p>
+    </header>
+
+    <div class="options">
+        <div class="option" data-id="teleport">
+            <div class="icon">
+                <svg viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.97 4.43c-.31.17-.69.17-1 0l-7.97-4.43c-.32-.17-.53-.5-.53-.88v-9c0-.38.21-.71.53-.88l7.97-4.43c.31-.17.69-.17 1 0l7.97 4.43c.32.17.53.5.53.88v9z"/></svg>
+            </div>
+            <span class="label">瞬間移動</span>
+            <div class="bar"></div>
+            <span class="percent">0%</span>
+        </div>
+
+        <div class="option" data-id="time">
+            <div class="icon">
+                <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+            </div>
+            <span class="label">時間操作</span>
+            <div class="bar"></div>
+            <span class="percent">0%</span>
+        </div>
+
+        <div class="option" data-id="ghost">
+            <div class="icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2c-4.97 0-9 4.03-9 9 0 4.17 2.84 7.67 6.69 8.69L12 22l2.31-2.31C18.16 18.67 21 15.17 21 11c0-4.97-4.03-9-9-9zm0 2c3.87 0 7 3.13 7 7 0 3.15-2.11 5.81-5 6.66L12 19.67l-2-2.01c-2.89-.85-5-3.51-5-6.66 0-3.87 3.13-7 7-7z"/></svg>
+            </div>
+            <span class="label">透明化</span>
+            <div class="bar"></div>
+            <span class="percent">0%</span>
+        </div>
+
+        <div class="option" data-id="immortal">
+            <div class="icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5-9c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm10 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1z"/></svg>
+            </div>
+            <span class="label">不老不死</span>
+            <div class="bar"></div>
+            <span class="percent">0%</span>
+        </div>
+    </div>
+
+    <footer>
+        <p>合計票数: <span id="total">0</span></p>
+        <button id="reset">やり直す</button>
+    </footer>
+</div>
+
+<script>
+    const KEY = 'jp_poll_v2';
+    const VOTED = 'jp_voted_v2';
+    const initial = { teleport: 12, time: 18, ghost: 7, immortal: 10 };
+
+    const get = () => JSON.parse(localStorage.getItem(KEY)) || initial;
+    const save = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+
+    function update() {
+        const data = get();
+        const voted = localStorage.getItem(VOTED);
+        const total = Object.values(data).reduce((a, b) => a + b, 0);
+        document.getElementById('total').textContent = total;
+
+        document.querySelectorAll('.option').forEach(el => {
+            const id = el.dataset.id;
+            const count = data[id];
+            const p = total > 0 ? Math.round((count / total) * 100) : 0;
+            el.querySelector('.bar').style.width = p + '%';
+            el.querySelector('.percent').textContent = p + '%';
+            if (voted) {
+                document.getElementById('app').classList.add('show-results');
+                if (voted === id) el.classList.add('voted');
+            }
+        });
+    }
+
+    document.querySelectorAll('.option').forEach(el => {
+        el.onclick = () => {
+            if (localStorage.getItem(VOTED)) return;
+            const data = get();
+            data[el.dataset.id]++;
+            save(data);
+            localStorage.setItem(VOTED, el.dataset.id);
+            update();
+        };
+    });
+
+    document.getElementById('reset').onclick = () => {
+        localStorage.clear();
+        location.reload();
+    };
+
+    update();
+</script>
+
+</body>
+</html>

@@ -232,41 +232,41 @@
             background: var(--main);
             clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
         }
-        /* 浮遊パターン（6種） */
+        /* 浮遊パターン（6種・大きめの動き） */
         @keyframes sf1 {
             0%   { transform: translate(0,0) rotate(45deg); }
-            20%  { transform: translate(18px,-28px) rotate(75deg); }
-            50%  { transform: translate(5px,-55px) rotate(120deg); }
-            80%  { transform: translate(-8px,-20px) rotate(65deg); }
+            20%  { transform: translate(40px,-70px) rotate(90deg); }
+            50%  { transform: translate(12px,-130px) rotate(155deg); }
+            80%  { transform: translate(-22px,-75px) rotate(110deg); }
             100% { transform: translate(0,0) rotate(45deg); }
         }
         @keyframes sf2 {
             0%   { transform: translate(0,0) rotate(0deg); }
-            30%  { transform: translate(-22px,-40px) rotate(-45deg); }
-            60%  { transform: translate(-5px,-65px) rotate(-80deg); }
+            30%  { transform: translate(-55px,-85px) rotate(-65deg); }
+            60%  { transform: translate(-15px,-140px) rotate(-120deg); }
             100% { transform: translate(0,0) rotate(0deg); }
         }
         @keyframes sf3 {
             0%   { transform: translate(0,0) rotate(30deg); }
-            40%  { transform: translate(25px,-35px) rotate(80deg); }
-            70%  { transform: translate(10px,-60px) rotate(130deg); }
+            40%  { transform: translate(60px,-80px) rotate(110deg); }
+            70%  { transform: translate(28px,-130px) rotate(180deg); }
             100% { transform: translate(0,0) rotate(30deg); }
         }
         @keyframes sf4 {
             0%   { transform: translate(0,0) rotate(-15deg); }
-            35%  { transform: translate(-20px,-30px) rotate(20deg); }
-            65%  { transform: translate(-32px,-55px) rotate(55deg); }
+            35%  { transform: translate(-45px,-70px) rotate(40deg); }
+            65%  { transform: translate(-75px,-120px) rotate(95deg); }
             100% { transform: translate(0,0) rotate(-15deg); }
         }
         @keyframes sf5 {
             0%   { transform: translate(0,0) rotate(45deg); }
-            45%  { transform: translate(30px,-50px) rotate(5deg); }
-            75%  { transform: translate(12px,-80px) rotate(-25deg); }
+            45%  { transform: translate(65px,-100px) rotate(-5deg); }
+            75%  { transform: translate(28px,-160px) rotate(-45deg); }
             100% { transform: translate(0,0) rotate(45deg); }
         }
         @keyframes sf6 {
             0%   { transform: translate(0,0) rotate(20deg); }
-            50%  { transform: translate(-28px,-50px) rotate(165deg); }
+            50%  { transform: translate(-60px,-110px) rotate(205deg); }
             100% { transform: translate(0,0) rotate(20deg); }
         }
 
@@ -393,6 +393,57 @@
             animation: text-flicker 2s infinite;
         }
         @keyframes text-flicker { 0%, 100% { opacity: 0.7; } 50% { opacity: 0.2; } }
+
+        /* 能力者の群衆 */
+        .crowd-bar {
+            position: fixed;
+            bottom: 76px; left: 0; right: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 28px;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .crowd-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .crowd-figures {
+            display: flex;
+            gap: 3px;
+            align-items: flex-end;
+            min-height: 22px;
+        }
+        .crowd-label {
+            font-size: 0.48rem;
+            color: #ccc;
+            letter-spacing: 0.1em;
+            font-family: monospace;
+            white-space: nowrap;
+        }
+        .crowd-overflow {
+            font-size: 0.6rem;
+            font-family: monospace;
+            color: #aaa;
+            align-self: flex-end;
+            padding-bottom: 3px;
+            letter-spacing: 0.04em;
+        }
+        .crowd-person {
+            transform-origin: bottom center;
+            animation: crowd-sway 3s ease-in-out infinite, crowd-enter 0.5s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes crowd-sway {
+            0%, 100% { transform: rotate(-1.5deg); }
+            50%       { transform: rotate(1.5deg); }
+        }
+        @keyframes crowd-enter {
+            from { transform: scale(0) rotate(0deg); opacity: 0; }
+            to   { transform: scale(1); }
+        }
 
         /* 画面シェイク */
         @keyframes screen-shake {
@@ -605,6 +656,26 @@
 </head>
 <body>
 
+<!-- 能力者の群衆 -->
+<div class="crowd-bar">
+    <div class="crowd-group">
+        <div class="crowd-figures" id="crowd-teleport"></div>
+        <div class="crowd-label">瞬間移動</div>
+    </div>
+    <div class="crowd-group">
+        <div class="crowd-figures" id="crowd-time"></div>
+        <div class="crowd-label">時間操作</div>
+    </div>
+    <div class="crowd-group">
+        <div class="crowd-figures" id="crowd-ghost"></div>
+        <div class="crowd-label">透明化</div>
+    </div>
+    <div class="crowd-group">
+        <div class="crowd-figures" id="crowd-immortal"></div>
+        <div class="crowd-label">不老不死</div>
+    </div>
+</div>
+
 <!-- LIMIT BREAK オーバーレイ -->
 <div id="limit-overlay" class="limit-overlay">
     <div class="limit-overlay-inner">
@@ -625,19 +696,29 @@
 </div>
 
 <div class="bg-shapes">
-    <!-- ダイヤモンド -->
-    <div class="bg-shape diamond" style="width:10px;height:10px;top:18%;left:8%;opacity:0.08;animation:sf1 32s ease-in-out infinite;animation-delay:-5s;"></div>
-    <div class="bg-shape diamond" style="width:14px;height:14px;top:72%;left:12%;opacity:0.06;animation:sf2 40s ease-in-out infinite;animation-delay:-18s;"></div>
-    <div class="bg-shape diamond" style="width:8px; height:8px; top:55%;left:6%; opacity:0.09;animation:sf3 25s ease-in-out infinite;animation-delay:-10s;"></div>
-    <div class="bg-shape diamond" style="width:16px;height:16px;top:12%;left:65%;opacity:0.05;animation:sf5 45s ease-in-out infinite;animation-delay:-12s;"></div>
-    <div class="bg-shape diamond" style="width:12px;height:12px;top:45%;left:88%;opacity:0.06;animation:sf4 34s ease-in-out infinite;animation-delay:-20s;"></div>
-    <!-- 三角形 -->
-    <div class="bg-shape tri" style="width:14px;height:12px;top:35%;left:25%;opacity:0.07;animation:sf3 28s ease-in-out infinite;animation-delay:-8s;"></div>
-    <div class="bg-shape tri" style="width:10px;height:8px; top:60%;left:80%;opacity:0.08;animation:sf1 30s ease-in-out infinite;animation-delay:-3s;"></div>
-    <div class="bg-shape tri" style="width:16px;height:13px;top:25%;left:45%;opacity:0.05;animation:sf6 42s ease-in-out infinite;animation-delay:-28s;"></div>
-    <!-- 四角形 -->
-    <div class="bg-shape sq" style="width:9px; height:9px; top:82%;left:42%;opacity:0.07;animation:sf4 35s ease-in-out infinite;animation-delay:-22s;"></div>
-    <div class="bg-shape sq" style="width:11px;height:11px;top:88%;left:72%;opacity:0.06;animation:sf2 38s ease-in-out infinite;animation-delay:-15s;"></div>
+    <!-- ダイヤモンド（8個） -->
+    <div class="bg-shape diamond" style="width:10px;height:10px;top:12%;left:8%; opacity:0.11;animation:sf1 28s ease-in-out infinite;animation-delay:-3s;"></div>
+    <div class="bg-shape diamond" style="width:14px;height:14px;top:68%;left:5%; opacity:0.09;animation:sf2 36s ease-in-out infinite;animation-delay:-20s;"></div>
+    <div class="bg-shape diamond" style="width:7px; height:7px; top:45%;left:4%; opacity:0.13;animation:sf3 22s ease-in-out infinite;animation-delay:-8s;"></div>
+    <div class="bg-shape diamond" style="width:18px;height:18px;top:22%;left:62%;opacity:0.08;animation:sf5 42s ease-in-out infinite;animation-delay:-15s;"></div>
+    <div class="bg-shape diamond" style="width:10px;height:10px;top:80%;left:58%;opacity:0.10;animation:sf1 30s ease-in-out infinite;animation-delay:-25s;"></div>
+    <div class="bg-shape diamond" style="width:14px;height:14px;top:35%;left:82%;opacity:0.09;animation:sf4 38s ease-in-out infinite;animation-delay:-12s;"></div>
+    <div class="bg-shape diamond" style="width:8px; height:8px; top:88%;left:35%;opacity:0.11;animation:sf2 26s ease-in-out infinite;animation-delay:-5s;"></div>
+    <div class="bg-shape diamond" style="width:16px;height:16px;top:15%;left:78%;opacity:0.07;animation:sf6 44s ease-in-out infinite;animation-delay:-30s;"></div>
+    <!-- 三角形（7個） -->
+    <div class="bg-shape tri" style="width:13px;height:11px;top:55%;left:22%;opacity:0.10;animation:sf3 25s ease-in-out infinite;animation-delay:-10s;"></div>
+    <div class="bg-shape tri" style="width:9px; height:8px; top:28%;left:38%;opacity:0.08;animation:sf1 32s ease-in-out infinite;animation-delay:-18s;"></div>
+    <div class="bg-shape tri" style="width:17px;height:14px;top:74%;left:70%;opacity:0.09;animation:sf6 40s ease-in-out infinite;animation-delay:-7s;"></div>
+    <div class="bg-shape tri" style="width:10px;height:9px; top:18%;left:50%;opacity:0.07;animation:sf4 35s ease-in-out infinite;animation-delay:-22s;"></div>
+    <div class="bg-shape tri" style="width:14px;height:12px;top:60%;left:88%;opacity:0.10;animation:sf2 28s ease-in-out infinite;animation-delay:-14s;"></div>
+    <div class="bg-shape tri" style="width:9px; height:8px; top:42%;left:15%;opacity:0.11;animation:sf5 33s ease-in-out infinite;animation-delay:-26s;"></div>
+    <div class="bg-shape tri" style="width:12px;height:10px;top:85%;left:48%;opacity:0.08;animation:sf3 45s ease-in-out infinite;animation-delay:-9s;"></div>
+    <!-- 四角形（5個） -->
+    <div class="bg-shape sq" style="width:9px; height:9px; top:32%;left:72%;opacity:0.10;animation:sf1 29s ease-in-out infinite;animation-delay:-16s;"></div>
+    <div class="bg-shape sq" style="width:13px;height:13px;top:75%;left:28%;opacity:0.08;animation:sf6 41s ease-in-out infinite;animation-delay:-4s;"></div>
+    <div class="bg-shape sq" style="width:7px; height:7px; top:20%;left:85%;opacity:0.11;animation:sf2 24s ease-in-out infinite;animation-delay:-28s;"></div>
+    <div class="bg-shape sq" style="width:11px;height:11px;top:50%;left:55%;opacity:0.09;animation:sf4 37s ease-in-out infinite;animation-delay:-11s;"></div>
+    <div class="bg-shape sq" style="width:8px; height:8px; top:90%;left:80%;opacity:0.10;animation:sf5 31s ease-in-out infinite;animation-delay:-21s;"></div>
 </div>
 
 <div class="corner top-left"></div>
@@ -711,6 +792,106 @@
 <script>
     const VOTED_KEY = 'jp_voted_v2';
     let limitBreakShown = false;
+
+    // 能力ごとに異なるSVGシルエットを生成する
+    function createPerson(ability, index) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.classList.add('crowd-person');
+        svg.style.animationDelay = `-${(index * 0.6 % 3).toFixed(1)}s`;
+
+        // SVG要素を簡単に作るヘルパー
+        function el(tag, attrs) {
+            const e = document.createElementNS(ns, tag);
+            Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+            return e;
+        }
+
+        if (ability === 'teleport') {
+            // 瞬間移動: 残像（左・薄い）＋本体（右）
+            svg.setAttribute('viewBox', '0 0 22 30');
+            svg.setAttribute('width', '15'); svg.setAttribute('height', '19');
+            svg.style.opacity = '0.32';
+            svg.appendChild(el('circle',  {cx:'6',  cy:'5', r:'4', fill:'#333', opacity:'0.28'}));
+            svg.appendChild(el('polygon', {points:'2,10 10,10 11,29 1,29', fill:'#333', opacity:'0.28'}));
+            svg.appendChild(el('circle',  {cx:'15', cy:'5', r:'4', fill:'#333'}));
+            svg.appendChild(el('polygon', {points:'11,10 19,10 20,29 10,29', fill:'#333'}));
+
+        } else if (ability === 'time') {
+            // 時間操作: 体に時計が埋まっている
+            svg.setAttribute('viewBox', '0 0 16 30');
+            svg.setAttribute('width', '13'); svg.setAttribute('height', '24');
+            svg.style.opacity = '0.32';
+            svg.appendChild(el('circle',  {cx:'8', cy:'5', r:'4', fill:'#333'}));
+            svg.appendChild(el('polygon', {points:'4,10 12,10 13,29 3,29', fill:'#333'}));
+            // 時計の文字盤（白）と針（黒）
+            svg.appendChild(el('circle', {cx:'8', cy:'21', r:'4.5', fill:'#f9f9f7', stroke:'#333', 'stroke-width':'1.5'}));
+            svg.appendChild(el('line', {x1:'8', y1:'21', x2:'8',  y2:'17.5', stroke:'#333', 'stroke-width':'1', 'stroke-linecap':'round'}));
+            svg.appendChild(el('line', {x1:'8', y1:'21', x2:'11', y2:'21',   stroke:'#333', 'stroke-width':'1', 'stroke-linecap':'round'}));
+
+        } else if (ability === 'immortal') {
+            // 不老不死: 頭上に光輪（ハロー）
+            svg.setAttribute('viewBox', '0 0 20 34');
+            svg.setAttribute('width', '13'); svg.setAttribute('height', '22');
+            svg.style.opacity = '0.32';
+            svg.appendChild(el('ellipse', {cx:'10', cy:'2', rx:'5.5', ry:'2', fill:'none', stroke:'#333', 'stroke-width':'1.5'}));
+            svg.appendChild(el('circle',  {cx:'10', cy:'9',  r:'4.5', fill:'#333'}));
+            svg.appendChild(el('polygon', {points:'5,15 15,15 16,33 4,33', fill:'#333'}));
+
+        } else {
+            // 透明化: 薄くぼんやりしたシルエット
+            svg.setAttribute('viewBox', '0 0 16 30');
+            svg.setAttribute('width', '11'); svg.setAttribute('height', '20');
+            svg.style.opacity = '0.14';
+            svg.style.filter = 'blur(0.6px)';
+            svg.appendChild(el('circle',  {cx:'8', cy:'5', r:'4', fill:'#333'}));
+            svg.appendChild(el('polygon', {points:'4,10 12,10 13,29 3,29', fill:'#333'}));
+        }
+        return svg;
+    }
+
+    // 5人超えたら4人＋「+N」バッジを生成する
+    function createOverflowBadge(extra) {
+        const div = document.createElement('div');
+        div.className = 'crowd-overflow';
+        div.textContent = '+' + extra;
+        return div;
+    }
+
+    // 投票数に応じて群衆を更新（5人以下は個別表示、6人以上は簡略）
+    const prevCrowdCounts = {};
+    function updateCrowd(votes) {
+        ['teleport', 'time', 'ghost', 'immortal'].forEach(id => {
+            const count = votes[id] || 0;
+            if (count === (prevCrowdCounts[id] ?? -1)) return;
+            prevCrowdCounts[id] = count;
+
+            const container = document.getElementById('crowd-' + id);
+            const badge = container.querySelector('.crowd-overflow');
+
+            if (count <= 5) {
+                if (badge) {
+                    // バッジモードから個別モードに戻す
+                    container.innerHTML = '';
+                }
+                while (container.querySelectorAll('.crowd-person').length < count) {
+                    container.appendChild(createPerson(id, container.querySelectorAll('.crowd-person').length));
+                }
+                while (container.querySelectorAll('.crowd-person').length > count) {
+                    container.querySelectorAll('.crowd-person')[count].remove();
+                }
+            } else {
+                // 4人固定 + バッジ
+                if (!badge) {
+                    container.innerHTML = '';
+                    for (let i = 0; i < 4; i++) container.appendChild(createPerson(id, i));
+                    container.appendChild(createOverflowBadge(count - 4));
+                } else {
+                    badge.textContent = '+' + (count - 4);
+                }
+            }
+        });
+    }
 
     // 100票達成時のLIMIT BREAK演出
     function showLimitBreak() {
@@ -813,6 +994,8 @@
                 document.getElementById('limit-label').classList.add('active');
                 showLimitBreak();
             }
+
+            updateCrowd(votes);
 
             document.querySelectorAll('.option').forEach(el => {
                 const id = el.dataset.id;
